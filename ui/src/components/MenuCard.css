@@ -1,0 +1,83 @@
+.menu-card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  max-width: 320px;
+}
+
+.menu-card__image {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.menu-card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 와이어프레임: 코너 간 X자 이미지 플레이스홀더 */
+.menu-card__image-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, transparent calc(50% - 2px), #9ca3af calc(50% - 2px), #9ca3af calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(45deg, transparent calc(50% - 2px), #9ca3af calc(50% - 2px), #9ca3af calc(50% + 2px), transparent calc(50% + 2px));
+  background-color: #f3f4f6;
+}
+
+.menu-card__name {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.menu-card__price {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.menu-card__description {
+  margin: 0.5rem 0;
+  font-size: 0.875rem;
+  color: #6b7280;
+  line-height: 1.4;
+  flex-grow: 1;
+}
+
+.menu-card__options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.menu-card__option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.menu-card__add-btn {
+  margin-top: auto;
+  background-color: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary);
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+}
+
+.menu-card__add-btn:hover {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
