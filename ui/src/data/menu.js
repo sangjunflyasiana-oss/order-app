@@ -5,7 +5,7 @@
 export const menuItems = [
   {
     id: 'americano-ice',
-    imageUrl: null,
+    imageUrl: '/images/americano-ice.png',
     name: '아메리카노(ICE)',
     basePrice: 4000,
     description: '시원한 아이스아메리카노',
@@ -16,7 +16,7 @@ export const menuItems = [
   },
   {
     id: 'americano-hot',
-    imageUrl: null,
+    imageUrl: '/images/americano-hot.png',
     name: '아메리카노(HOT)',
     basePrice: 4000,
     description: '따뜻한 핫 아메리카노',
@@ -27,7 +27,7 @@ export const menuItems = [
   },
   {
     id: 'cafe-latte',
-    imageUrl: null,
+    imageUrl: '/images/caffe-latte.png',
     name: '카페라떼',
     basePrice: 5000,
     description: '부드러운 카페라떼',

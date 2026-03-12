@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Navbar from './components/Navbar'
 import MenuCard from './components/MenuCard'
 import Cart from './components/Cart'
+import Admin from './components/Admin'
 import { menuItems } from './data/menu'
 import './App.css'
 
@@ -9,9 +10,13 @@ function getMergeKey(menuId, optionNames) {
   return `${menuId}-${[...optionNames].sort().join(',')}`
 }
 
+const INITIAL_INVENTORY = Object.fromEntries(menuItems.map((m) => [m.id, 10]))
+
 function App() {
   const [currentTab, setCurrentTab] = useState('order')
   const [cart, setCart] = useState([])
+  const [orders, setOrders] = useState([])
+  const [inventory, setInventory] = useState(INITIAL_INVENTORY)
   const [toast, setToast] = useState(null)
 
   const addToCart = (item, chosenOptions) => {
@@ -66,9 +71,38 @@ function App() {
       setTimeout(() => setToast(null), 2000)
       return
     }
+    const total = cart.reduce((sum, it) => sum + it.subtotal, 0)
+    const newOrder = {
+      id: `order-${Date.now()}`,
+      createdAt: new Date(),
+      items: cart.map(({ name, optionNames, quantity, unitPrice, subtotal }) => ({
+        name,
+        optionNames,
+        quantity,
+        unitPrice,
+        subtotal,
+      })),
+      total,
+      status: '주문 접수',
+    }
+    setOrders((prev) => [newOrder, ...prev])
     setToast('주문이 접수되었습니다.')
     setTimeout(() => setToast(null), 2000)
     setCart([])
+  }
+
+  const updateOrderStatus = (orderId, nextStatus) => {
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o))
+    )
+  }
+
+  const updateInventory = (menuId, delta) => {
+    setInventory((prev) => {
+      const current = prev[menuId] ?? 0
+      const next = Math.max(0, current + delta)
+      return { ...prev, [menuId]: next }
+    })
   }
 
   return (
@@ -91,9 +125,13 @@ function App() {
           </>
         )}
         {currentTab === 'admin' && (
-          <section className="admin-placeholder">
-            <p>관리자 화면은 추후 구현 예정입니다.</p>
-          </section>
+          <Admin
+            orders={orders}
+            inventory={inventory}
+            menuItems={menuItems}
+            onInventoryChange={updateInventory}
+            onOrderStatusChange={updateOrderStatus}
+          />
         )}
       </main>
       {toast && <div className="toast" role="status">{toast}</div>}
