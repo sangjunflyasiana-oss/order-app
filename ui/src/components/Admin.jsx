@@ -72,7 +72,7 @@ function Admin({ orders, inventory, menuItems, onInventoryChange, onOrderStatusC
         <h2 className="admin__title">재고 현황</h2>
         <div className="admin-inventory__grid">
           {menuItems.map((item) => {
-            const qty = inventory[item.id] ?? 0
+            const qty = inventory[item.id] ?? item.stockQuantity ?? 0
             const status = getStockStatus(qty)
             return (
               <div key={item.id} className="admin-inventory__card">

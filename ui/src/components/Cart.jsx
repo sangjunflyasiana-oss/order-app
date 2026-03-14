@@ -24,32 +24,31 @@ function Cart({ items, onOrder, onQuantityChange }) {
             <ul className="cart__list">
               {items.map((it) => (
                 <li key={it.lineId} className="cart__item">
-                  <div className="cart__item-info">
+                  <div className="cart__item-main">
                     <span className="cart__item-desc">
                       {it.name}
                       {it.optionNames.length > 0 && ` (${it.optionNames.join(', ')})`}
                     </span>
-                    <div className="cart__item-qty">
-                      <button
-                        type="button"
-                        className="cart__qty-btn"
-                        onClick={() => onQuantityChange(it.lineId, -1)}
-                        aria-label="수량 줄이기"
-                      >
-                        −
-                      </button>
-                      <span className="cart__item-num">{it.quantity}</span>
-                      <button
-                        type="button"
-                        className="cart__qty-btn"
-                        onClick={() => onQuantityChange(it.lineId, 1)}
-                        aria-label="수량 늘리기"
-                      >
-                        +
-                      </button>
-                    </div>
+                    <span className="cart__item-price">{it.subtotal.toLocaleString()}원</span>
                   </div>
-                  <span className="cart__item-price">{it.subtotal.toLocaleString()}원</span>
+                  <div className="cart__item-qty">
+                    <button
+                      type="button"
+                      className="cart__qty-btn"
+                      onClick={() => onQuantityChange(it.lineId, -1)}
+                      aria-label="수량 줄이기"
+                    >
+                      −
+                    </button>
+                    <button
+                      type="button"
+                      className="cart__qty-btn"
+                      onClick={() => onQuantityChange(it.lineId, 1)}
+                      aria-label="수량 늘리기"
+                    >
+                      +
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>

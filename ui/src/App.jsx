@@ -21,28 +21,33 @@ function App() {
   const fetchMenus = useCallback(async () => {
     try {
       const data = await api.getMenus()
-      setMenus(data)
+      setMenus(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('메뉴 로드 실패:', err)
-      setToast('메뉴를 불러오지 못했습니다.')
+      setToast('메뉴를 불러오지 못했습니다. 백엔드 서버(server)가 실행 중인지 확인해주세요.')
+      setMenus([])
     }
   }, [])
 
   const fetchOrders = useCallback(async () => {
     try {
       const data = await api.getOrders()
-      setOrders(data)
+      setOrders(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('주문 로드 실패:', err)
       setToast('주문 목록을 불러오지 못했습니다.')
+      setOrders([])
     }
   }, [])
 
   useEffect(() => {
     const init = async () => {
       setLoading(true)
-      await Promise.all([fetchMenus(), fetchOrders()])
-      setLoading(false)
+      try {
+        await Promise.all([fetchMenus(), fetchOrders()])
+      } finally {
+        setLoading(false)
+      }
     }
     init()
   }, [fetchMenus, fetchOrders])
@@ -151,6 +156,7 @@ function App() {
     description: m.description ?? '',
     basePrice: m.basePrice,
     imageUrl: m.imageUrl ?? null,
+    stockQuantity: m.stockQuantity ?? 0,
     options: (m.options ?? []).map((o) => ({ id: o.id, name: o.name, addPrice: o.addPrice })),
   }))
 

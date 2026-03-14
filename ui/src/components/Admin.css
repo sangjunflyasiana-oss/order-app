@@ -86,6 +86,9 @@
 
 .admin-inventory__qty {
   font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #1a1a1a;
 }
 
 .admin-inventory__status {
@@ -201,12 +204,15 @@
   flex-shrink: 0;
   background-color: var(--color-primary);
   color: #fff;
-  border: none;
+  border: 2px solid rgba(0, 0, 0, 0.1);
   padding: 0.5rem 1rem;
   border-radius: 8px;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  appearance: button;
+  -webkit-appearance: button;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 
 .admin-orders__status-btn:hover:not(:disabled) {
