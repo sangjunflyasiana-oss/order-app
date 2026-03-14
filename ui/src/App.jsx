@@ -1,23 +1,51 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Navbar from './components/Navbar'
 import MenuCard from './components/MenuCard'
 import Cart from './components/Cart'
 import Admin from './components/Admin'
-import { menuItems } from './data/menu'
+import * as api from './api'
 import './App.css'
 
 function getMergeKey(menuId, optionNames) {
   return `${menuId}-${[...optionNames].sort().join(',')}`
 }
 
-const INITIAL_INVENTORY = Object.fromEntries(menuItems.map((m) => [m.id, 10]))
-
 function App() {
   const [currentTab, setCurrentTab] = useState('order')
   const [cart, setCart] = useState([])
+  const [menus, setMenus] = useState([])
   const [orders, setOrders] = useState([])
-  const [inventory, setInventory] = useState(INITIAL_INVENTORY)
+  const [loading, setLoading] = useState(true)
   const [toast, setToast] = useState(null)
+
+  const fetchMenus = useCallback(async () => {
+    try {
+      const data = await api.getMenus()
+      setMenus(data)
+    } catch (err) {
+      console.error('메뉴 로드 실패:', err)
+      setToast('메뉴를 불러오지 못했습니다.')
+    }
+  }, [])
+
+  const fetchOrders = useCallback(async () => {
+    try {
+      const data = await api.getOrders()
+      setOrders(data)
+    } catch (err) {
+      console.error('주문 로드 실패:', err)
+      setToast('주문 목록을 불러오지 못했습니다.')
+    }
+  }, [])
+
+  useEffect(() => {
+    const init = async () => {
+      setLoading(true)
+      await Promise.all([fetchMenus(), fetchOrders()])
+      setLoading(false)
+    }
+    init()
+  }, [fetchMenus, fetchOrders])
 
   useEffect(() => {
     if (!toast) return
@@ -45,6 +73,7 @@ function App() {
         {
           lineId: `${mergeKey}-${Date.now()}`,
           mergeKey,
+          menuId: item.id,
           name: item.name,
           optionNames,
           quantity: 1,
@@ -70,42 +99,67 @@ function App() {
     })
   }
 
-  const handleOrder = () => {
+  const handleOrder = async () => {
     if (cart.length === 0) {
       setToast('장바구니에 메뉴를 담아주세요.')
       return
     }
     const total = cart.reduce((sum, it) => sum + it.subtotal, 0)
-    const newOrder = {
-      id: `order-${Date.now()}`,
-      createdAt: new Date(),
-      items: cart.map(({ name, optionNames, quantity, unitPrice, subtotal }) => ({
-        name,
-        optionNames,
-        quantity,
-        unitPrice,
-        subtotal,
-      })),
-      total,
-      status: '주문 접수',
+    const items = cart.map(({ menuId, name, optionNames, quantity, unitPrice, subtotal }) => ({
+      menuId,
+      menuName: name,
+      optionNames,
+      quantity,
+      unitPrice,
+      subtotal,
+    }))
+
+    try {
+      await api.createOrder({ items, totalAmount: total })
+      setToast('주문이 접수되었습니다.')
+      setCart([])
+      await fetchMenus()
+      await fetchOrders()
+    } catch (err) {
+      setToast(err.message || '주문에 실패했습니다.')
     }
-    setOrders((prev) => [newOrder, ...prev])
-    setToast('주문이 접수되었습니다.')
-    setCart([])
   }
 
-  const updateOrderStatus = (orderId, nextStatus) => {
-    setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o))
+  const updateOrderStatus = async (orderId, nextStatus) => {
+    try {
+      await api.updateOrderStatus(orderId, nextStatus)
+      await fetchOrders()
+    } catch (err) {
+      setToast(err.message || '상태 변경에 실패했습니다.')
+    }
+  }
+
+  const updateInventory = async (menuId, delta) => {
+    try {
+      await api.updateInventory(menuId, delta)
+      await fetchMenus()
+    } catch (err) {
+      setToast(err.message || '재고 수정에 실패했습니다.')
+    }
+  }
+
+  const inventory = Object.fromEntries(menus.map((m) => [m.id, m.stockQuantity ?? 0]))
+
+  const menuItemsForCard = menus.map((m) => ({
+    id: m.id,
+    name: m.name,
+    description: m.description ?? '',
+    basePrice: m.basePrice,
+    imageUrl: m.imageUrl ?? null,
+    options: (m.options ?? []).map((o) => ({ id: o.id, name: o.name, addPrice: o.addPrice })),
+  }))
+
+  if (loading) {
+    return (
+      <div className="app-wrapper">
+        <p className="app-loading">로딩 중...</p>
+      </div>
     )
-  }
-
-  const updateInventory = (menuId, delta) => {
-    setInventory((prev) => {
-      const current = prev[menuId] ?? 0
-      const next = Math.max(0, current + delta)
-      return { ...prev, [menuId]: next }
-    })
   }
 
   return (
@@ -117,7 +171,7 @@ function App() {
             <section className="menu-section" aria-label="메뉴 목록">
               <h2 className="menu-section__title">메뉴</h2>
               <div className="menu-grid">
-                {menuItems.map((item) => (
+                {menuItemsForCard.map((item) => (
                   <MenuCard key={item.id} item={item} onAddToCart={addToCart} />
                 ))}
               </div>
@@ -131,13 +185,17 @@ function App() {
           <Admin
             orders={orders}
             inventory={inventory}
-            menuItems={menuItems}
+            menuItems={menuItemsForCard}
             onInventoryChange={updateInventory}
             onOrderStatusChange={updateOrderStatus}
           />
         )}
       </main>
-      {toast && <div className="toast" role="status" aria-live="polite">{toast}</div>}
+      {toast && (
+        <div className="toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
     </div>
   )
 }

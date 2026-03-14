@@ -1,0 +1,28 @@
+{
+  "name": "order-app-server",
+  "version": "1.0.0",
+  "description": "커피 주문 앱 백엔드 API 서버",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "create-db": "node scripts/create-database.js",
+    "init-db": "node scripts/init-db.js",
+    "seed": "node scripts/seed.js"
+  },
+  "keywords": [
+    "express",
+    "api",
+    "coffee",
+    "order"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "pg": "^8.20.0"
+  }
+}

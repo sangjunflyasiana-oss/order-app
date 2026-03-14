@@ -1,13 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import './MenuCard.css'
 
 function MenuCard({ item, onAddToCart }) {
   const [selectedOptions, setSelectedOptions] = useState(() => item.options.map(() => false))
   const [imageError, setImageError] = useState(false)
-
-  useEffect(() => {
-    setImageError(false)
-  }, [item.id, item.imageUrl])
 
   const handleOptionChange = (index) => {
     setSelectedOptions((prev) => {

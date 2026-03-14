@@ -189,3 +189,107 @@
 
 ### 5.6 참고 와이어프레임
 - 관리자 화면: `assets/` 내 저장된 관리자 와이어프레임 이미지 참고
+
+---
+
+# 백엔드 API PRD
+
+## 6. 데이터 모델
+
+### 6.1 Menus (메뉴)
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| id | PK | 메뉴 고유 식별자 |
+| name | string | 커피 이름 (예: 아메리카노(ICE), 카페라떼) |
+| description | string | 메뉴 설명 |
+| base_price | number | 기본 가격 (원) |
+| image_url | string | 이미지 URL (nullable) |
+| stock_quantity | number | 재고 수량 |
+
+### 6.2 Options (옵션)
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| id | PK | 옵션 고유 식별자 |
+| name | string | 옵션 이름 (예: 샷추가, 시럽 추가) |
+| add_price | number | 옵션 추가 가격 (원) |
+| menu_id | FK | 연결할 메뉴 ID |
+
+### 6.3 Orders (주문)
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| id | PK | 주문 고유 식별자 |
+| created_at | timestamp | 주문 일시 |
+| status | string | 주문 상태: `주문 접수` \| `제조 중` \| `제조 완료` |
+| total_amount | number | 주문 총 금액 (원) |
+
+### 6.4 OrderItems (주문 상세)
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| id | PK | 주문 상세 고유 식별자 |
+| order_id | FK | 주문 ID |
+| menu_id | FK | 메뉴 ID |
+| menu_name | string | 메뉴명 (주문 시점 저장) |
+| quantity | number | 수량 |
+| unit_price | number | 단가 (기본 가격 + 옵션 가격 합) |
+| option_names | string / JSON | 적용된 옵션 목록 (예: "샷추가, 시럽 추가") |
+| subtotal | number | 소계 금액 |
+
+## 7. 데이터 스키마를 위한 사용자 흐름
+
+### 7.1 메뉴 표시
+① **Menus** 테이블에서 메뉴 목록을 조회하여 브라우저 주문 화면에 표시한다.
+② **Menus**의 `stock_quantity`(재고 수량)는 관리자 화면의 재고 현황 섹션에 표시한다.
+③ 메뉴에 연결된 **Options**는 각 메뉴 카드의 옵션 체크박스로 표시된다.
+
+### 7.2 장바구니 및 주문
+① 사용자가 주문 화면에서 커피 메뉴를 선택하고 담으면, 선택 정보는 클라이언트 장바구니(메모리)에 표시된다.
+② 장바구니에서 **주문하기** 버튼을 클릭하면, 주문 정보를 **Orders** 및 **OrderItems**에 저장한다.
+③ Orders에는 주문 시간(`created_at`), 총 금액(`total_amount`), 기본 상태(`주문 접수`)를 저장한다.
+④ OrderItems에는 각 항목별로 메뉴, 수량, 옵션, 단가, 소계를 저장한다.
+
+### 7.3 주문 현황 및 재고
+① **Orders**에 저장된 정보를 관리자 화면의 **주문 현황**에 표시한다.
+② 주문의 기본 상태는 `주문 접수`이다. 관리자가 상태 버튼을 클릭하면 `주문 접수` → `제조 중` → `제조 완료` 순으로 변경된다.
+③ 주문 확정 시 해당 메뉴의 **Menus.stock_quantity**를 차감한다. (구현 정책에 따름)
+④ 관리자가 재고 현황에서 +/- 버튼으로 **Menus.stock_quantity**를 직접 수정할 수 있다.
+
+## 8. API 설계
+
+### 8.1 메뉴 목록 조회
+- **용도**: 주문하기 화면 진입 시 데이터베이스에서 커피 메뉴 목록을 불러와 표시
+- **요청**: `GET /api/menus`
+- **응답**: 메뉴 목록 (id, name, description, base_price, image_url, stock_quantity) 및 각 메뉴에 연결된 옵션(Options) 목록
+
+### 8.2 주문 생성
+- **용도**: 사용자가 주문하기 버튼을 누르면 주문 정보를 데이터베이스에 저장
+- **요청**: `POST /api/orders`
+- **요청 본문**: 주문 내용 (메뉴 ID, 수량, 옵션 ID 목록, 단가, 소계) 배열 및 총 금액
+- **동작**:
+  - Orders, OrderItems 테이블에 저장
+  - 주문에 포함된 메뉴의 Menus.stock_quantity 차감
+
+### 8.3 주문 단건 조회
+- **용도**: 주문 ID를 전달하면 해당 주문 상세 정보 조회
+- **요청**: `GET /api/orders/:orderId`
+- **응답**: 주문 정보(일시, 상태, 총 금액) 및 주문 상세(메뉴, 수량, 옵션, 금액) 목록
+
+### 8.4 주문 목록 조회
+- **용도**: 관리자 화면 주문 현황에 주문 목록 표시
+- **요청**: `GET /api/orders`
+- **응답**: 주문 목록 (최신순 또는 정렬 옵션 지원)
+
+### 8.5 주문 상태 변경
+- **용도**: 관리자가 주문 상태를 다음 단계로 변경
+- **요청**: `PATCH /api/orders/:orderId`
+- **요청 본문**: `{ "status": "제조 중" }` 또는 `{ "status": "제조 완료" }`
+- **동작**: Orders.status 업데이트
+
+### 8.6 재고 조회
+- **용도**: 관리자 화면 재고 현황에 Menus.stock_quantity 표시
+- **요청**: `GET /api/menus` (메뉴 목록 응답에 stock_quantity 포함) 또는 `GET /api/inventory`
+
+### 8.7 재고 수정
+- **용도**: 관리자가 +/- 버튼으로 재고 수량 조절
+- **요청**: `PATCH /api/menus/:menuId/inventory` 또는 `PATCH /api/inventory/:menuId`
+- **요청 본문**: `{ "delta": 1 }` 또는 `{ "delta": -1 }` 또는 `{ "quantity": 10 }`
+- **동작**: Menus.stock_quantity 업데이트
