@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Navbar from './components/Navbar'
 import MenuCard from './components/MenuCard'
 import Cart from './components/Cart'
@@ -18,6 +18,12 @@ function App() {
   const [orders, setOrders] = useState([])
   const [inventory, setInventory] = useState(INITIAL_INVENTORY)
   const [toast, setToast] = useState(null)
+
+  useEffect(() => {
+    if (!toast) return
+    const id = setTimeout(() => setToast(null), 2000)
+    return () => clearTimeout(id)
+  }, [toast])
 
   const addToCart = (item, chosenOptions) => {
     const optionNames = chosenOptions.map((o) => o.name)
@@ -48,7 +54,6 @@ function App() {
       ]
     })
     setToast('장바구니에 담겼습니다.')
-    setTimeout(() => setToast(null), 2000)
   }
 
   const updateQuantity = (lineId, delta) => {
@@ -68,7 +73,6 @@ function App() {
   const handleOrder = () => {
     if (cart.length === 0) {
       setToast('장바구니에 메뉴를 담아주세요.')
-      setTimeout(() => setToast(null), 2000)
       return
     }
     const total = cart.reduce((sum, it) => sum + it.subtotal, 0)
@@ -87,7 +91,6 @@ function App() {
     }
     setOrders((prev) => [newOrder, ...prev])
     setToast('주문이 접수되었습니다.')
-    setTimeout(() => setToast(null), 2000)
     setCart([])
   }
 
@@ -134,7 +137,7 @@ function App() {
           />
         )}
       </main>
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {toast && <div className="toast" role="status" aria-live="polite">{toast}</div>}
     </div>
   )
 }

@@ -1,8 +1,13 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './MenuCard.css'
 
 function MenuCard({ item, onAddToCart }) {
   const [selectedOptions, setSelectedOptions] = useState(() => item.options.map(() => false))
+  const [imageError, setImageError] = useState(false)
+
+  useEffect(() => {
+    setImageError(false)
+  }, [item.id, item.imageUrl])
 
   const handleOptionChange = (index) => {
     setSelectedOptions((prev) => {
@@ -23,8 +28,8 @@ function MenuCard({ item, onAddToCart }) {
   return (
     <article className="menu-card">
       <div className="menu-card__image">
-        {item.imageUrl ? (
-          <img src={item.imageUrl} alt={item.name} />
+        {item.imageUrl && !imageError ? (
+          <img src={item.imageUrl} alt={item.name} onError={() => setImageError(true)} />
         ) : (
           <div className="menu-card__image-placeholder" aria-hidden="true" />
         )}
@@ -34,7 +39,7 @@ function MenuCard({ item, onAddToCart }) {
       <p className="menu-card__description">{item.description}</p>
       <div className="menu-card__options">
         {item.options.map((opt, i) => (
-          <label key={opt.name} className="menu-card__option">
+          <label key={`${opt.name}-${i}`} className="menu-card__option">
             <input
               type="checkbox"
               checked={selectedOptions[i]}

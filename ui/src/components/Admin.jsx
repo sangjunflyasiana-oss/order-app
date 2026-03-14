@@ -4,11 +4,12 @@ const ORDER_STATUS = ['주문 접수', '제조 중', '제조 완료']
 
 function formatOrderDate(date) {
   const d = new Date(date)
+  if (Number.isNaN(d.getTime())) return '날짜 없음'
   return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
 function formatOrderItems(items) {
-  return items
+  return (items ?? [])
     .map((it) => {
       const opts = it.optionNames.length ? ` (${it.optionNames.join(', ')})` : ''
       return `${it.name}${opts} x ${it.quantity}`
@@ -123,7 +124,7 @@ function Admin({ orders, inventory, menuItems, onInventoryChange, onOrderStatusC
                     <span className="admin-orders__menu">{formatOrderItems(order.items)}</span>
                   </div>
                   <div className="admin-orders__right">
-                    <span className="admin-orders__price">{order.total.toLocaleString()}원</span>
+                    <span className="admin-orders__price">{order.total?.toLocaleString() ?? '0'}원</span>
                     <button
                       type="button"
                       className={`admin-orders__status-btn ${isComplete ? 'admin-orders__status-btn--complete' : ''}`}
